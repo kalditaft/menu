@@ -590,8 +590,8 @@ function sendOrderToSheet(o){
   if (!formConfigured()) return;
   const e = GOOGLE_FORM.entries;
   const items = o.items.map(it =>
-    `${it.qty}x ${it.name}${it.variant ? " ("+it.variant+")" : ""} = ${it.amount}`
-  ).join(" | ");
+    `${it.qty}x ${it.name}${it.variant ? " ("+it.variant+")" : ""} — ₱${it.amount.toLocaleString("en-PH")}`
+  ).join("\n");
   const data = new URLSearchParams();
   data.append(e.orderNo, o.orderNo);
   data.append(e.name, o.name);
