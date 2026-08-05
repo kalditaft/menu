@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Kaldi Coffee Taft — Order Online</title>
 <style>
   :root{
@@ -17,7 +17,7 @@
     --red:#c62828;
     --radius:14px;
   }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   body{
     font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,sans-serif;
     background:var(--cream);
@@ -368,11 +368,16 @@
         <div class="pills">
           <button type="button" id="pillDine" class="sel" onclick="setType('Dine-in')">Dine-in</button>
           <button type="button" id="pillPick" onclick="setType('Pick-up')">Pick-up</button>
+          <button type="button" id="pillEvent" onclick="setType('Private Event')">Private Event</button>
         </div>
       </div>
       <div class="field" id="tableField">
         <label>Table Number (optional)</label>
         <input id="tableNum" type="text" placeholder="e.g. 5" inputmode="numeric">
+      </div>
+      <div class="field" id="eventField" style="display:none">
+        <label>Event Date</label>
+        <input id="eventDate" type="date">
       </div>
       <div class="field">
         <label>Notes (optional)</label>
@@ -391,7 +396,7 @@
   <div style="display:flex;flex-direction:column;align-items:center;width:100%;max-height:100%;overflow-y:auto">
     <div class="receipt" id="receiptPaper"></div>
     <div class="receipt-btns">
-      <button class="bigbtn" onclick="window.print()">Print / Save Receipt</button>
+      <button class="bigbtn" onclick="downloadReceipt()">Save Receipt (.jpg)</button>
       <button class="bigbtn secondary" onclick="newOrder()">Start New Order</button>
     </div>
   </div>
@@ -540,6 +545,7 @@ const MENU = [
 /* ================= STATE ================= */
 let cart = {};   // key -> {name, variant, price, qty}
 let orderType = "Dine-in";
+let lastOrder = null;
 
 const peso = n => "₱" + n.toLocaleString("en-PH");
 
@@ -681,7 +687,9 @@ function setType(t){
   orderType = t;
   document.getElementById("pillDine").classList.toggle("sel", t==="Dine-in");
   document.getElementById("pillPick").classList.toggle("sel", t==="Pick-up");
+  document.getElementById("pillEvent").classList.toggle("sel", t==="Private Event");
   document.getElementById("tableField").style.display = t==="Dine-in" ? "" : "none";
+  document.getElementById("eventField").style.display = t==="Private Event" ? "" : "none";
 }
 function openCheckout(){
   closeCart();
@@ -697,6 +705,14 @@ function placeOrder(){
 
   const table = document.getElementById("tableNum").value.trim();
   const notes = document.getElementById("orderNotes").value.trim();
+
+  let eventDateStr = "";
+  if (orderType === "Private Event"){
+    const ev = document.getElementById("eventDate").value;
+    if (!ev){ document.getElementById("eventDate").focus(); return; }
+    eventDateStr = new Date(ev + "T00:00:00").toLocaleDateString("en-PH",
+      {weekday:"short", year:"numeric", month:"short", day:"numeric"});
+  }
   const now = new Date();
   const orderNo = "K" + now.getFullYear().toString().slice(-2)
     + String(now.getMonth()+1).padStart(2,"0")
@@ -704,6 +720,14 @@ function placeOrder(){
     + "-" + String(Math.floor(1000 + Math.random()*9000));
 
   const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const dateStr = now.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"});
+  const timeStr = now.toLocaleTimeString("en-PH",{hour:"2-digit",minute:"2-digit"});
+
+  lastOrder = {
+    orderNo, dateStr, timeStr, name, type: orderType, table, notes, eventDateStr,
+    items: cartItems().map(([,v])=>({qty:v.qty, name:v.name, variant:v.variant, amount:v.qty*v.price})),
+    total: cartTotal()
+  };
 
   let rows = cartItems().map(([,v])=>`
     <tr>
@@ -718,10 +742,10 @@ function placeOrder(){
     <div class="dash"></div>
     <div class="meta">
       Order #: <strong>${orderNo}</strong><br>
-      Date: ${now.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})}
-      &nbsp; ${now.toLocaleTimeString("en-PH",{hour:"2-digit",minute:"2-digit"})}<br>
+      Date: ${dateStr} &nbsp; ${timeStr}<br>
       Name: ${esc(name)}<br>
       Type: ${orderType}${orderType==="Dine-in" && table ? " · Table "+esc(table) : ""}
+      ${eventDateStr ? "<br>Event Date: "+eventDateStr : ""}
       ${notes ? "<br>Notes: "+esc(notes) : ""}
     </div>
     <div class="dash"></div>
@@ -737,6 +761,104 @@ function placeOrder(){
   closeCart();
   closeCheckout();
   document.getElementById("receiptWrap").classList.add("open");
+}
+
+/* ---- save receipt as .jpg ---- */
+function downloadReceipt(){
+  const o = lastOrder;
+  if (!o) return;
+
+  const S = 2;                     // 2x scale for a crisp image
+  const W = 380 * S;
+  const PX = 22 * S;               // side padding
+  const cw = W - PX * 2;           // content width
+  const LH = 20 * S;               // line height
+  const F   = (13*S) + "px 'Courier New',monospace";
+  const FB  = "bold " + (13*S) + "px 'Courier New',monospace";
+  const FT  = "bold " + (18*S) + "px 'Courier New',monospace";
+  const FS  = (11*S) + "px 'Courier New',monospace";
+
+  const m = document.createElement("canvas").getContext("2d");
+  function wrap(text, font, maxW){
+    m.font = font;
+    const out = []; let line = "";
+    text.split(" ").forEach(w => {
+      const t = line ? line + " " + w : w;
+      if (m.measureText(t).width > maxW && line){ out.push(line); line = w; }
+      else line = t;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+
+  /* build the drawing plan first so we know the height */
+  const ops = [];
+  let y = 34 * S;
+  const text  = (t,font,align,dy=LH) => { ops.push({t,font,align,y}); y += dy; };
+  const dash  = () => { y += 6*S; ops.push({dash:true,y}); y += 14*S; };
+  const amtW  = 70 * S;
+
+  text("KALDI COFFEE TAFT", FT, "center", 24*S);
+  text("2195 Taft Ave, Malate, Manila", FS, "center");
+  dash();
+  text("Order #: " + o.orderNo, FB, "left");
+  text("Date: " + o.dateStr + "   " + o.timeStr, F, "left");
+  text("Name: " + o.name, F, "left");
+  text("Type: " + o.type + (o.type==="Dine-in" && o.table ? " - Table " + o.table : ""), F, "left");
+  if (o.eventDateStr) text("Event Date: " + o.eventDateStr, F, "left");
+  if (o.notes) wrap("Notes: " + o.notes, F, cw).forEach(l => text(l, F, "left"));
+  dash();
+  o.items.forEach(it => {
+    const label = it.qty + "x " + it.name + (it.variant ? " ("+it.variant+")" : "");
+    const lines = wrap(label, F, cw - amtW);
+    lines.forEach((l,i) => {
+      if (i === 0) ops.push({t: peso(it.amount), font: F, align: "right", y});
+      text(l, F, "left");
+    });
+  });
+  y += 6*S;
+  ops.push({t: peso(o.total), font: FB, align: "right", y});
+  text("   TOTAL", FB, "left", 24*S);
+  dash();
+  text("Please show this receipt at the counter", FS, "center", 16*S);
+  text("to confirm and pay for your order.", FS, "center", 24*S);
+  text("Thank you! See you again soon.", FS, "center", 16*S);
+  const H = y + 24 * S;
+
+  /* draw */
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#222222";
+  ops.forEach(op => {
+    if (op.dash){
+      ctx.save();
+      ctx.strokeStyle = "#999999";
+      ctx.lineWidth = 1.5 * S;
+      ctx.setLineDash([4*S, 3*S]);
+      ctx.beginPath();
+      ctx.moveTo(PX, op.y); ctx.lineTo(W-PX, op.y);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.font = op.font;
+      ctx.textAlign = op.align;
+      const x = op.align === "center" ? W/2 : op.align === "right" ? W-PX : PX;
+      ctx.fillText(op.t, x, op.y);
+    }
+  });
+
+  canvas.toBlob(blob => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Kaldi-Receipt-" + o.orderNo + ".jpg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }, "image/jpeg", 0.95);
 }
 
 function newOrder(){
