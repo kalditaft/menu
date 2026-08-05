@@ -542,6 +542,72 @@ const MENU = [
  ]},
 ];
 
+/* ============================================================
+   ORDER SUBMISSION → GOOGLE SHEET (via Google Form)
+   ------------------------------------------------------------
+   HOW TO SET UP (one time, ~5 minutes):
+   1. Log in to Google as kalditaft@gmail.com and create a new
+      Google Form (forms.google.com) with SEVEN "Short answer"
+      questions, in this order:
+        1. Order No
+        2. Customer Name
+        3. Order Type
+        4. Table / Event Date
+        5. Items
+        6. Total
+        7. Notes
+   2. In the form's Responses tab, click the green Sheets icon to
+      link it to a Google Sheet, and turn ON
+      "Get email notifications for new responses".
+   3. Click the ⋮ menu → "Get pre-filled link". Type anything into
+      each field and click "Get link" → "Copy link".
+   4. From that copied link:
+      - The long code between /d/e/ and /viewform is your FORM ID.
+      - Each field shows as entry.XXXXXXXXX=... — copy each
+        entry number into the matching line below.
+   5. Replace the placeholders below and re-upload this file.
+   Orders will then appear in your Google Sheet automatically
+   (with a timestamp) and you'll get an email for each one.
+   ============================================================ */
+const GOOGLE_FORM = {
+  formId: "1FAIpQLScN2DkVKcEZp-qD9pAFI_JDSZWS4vABmUdEXp3VcK163ZbKNA",
+  entries: {
+    orderNo:     "entry.1701533350",
+    name:        "entry.1131902241",
+    type:        "entry.2129312708",
+    tableOrDate: "entry.883869564",
+    items:       "entry.1365560287",
+    total:       "entry.104913070",
+    notes:       "entry.792826281",
+  }
+};
+
+function formConfigured(){
+  return GOOGLE_FORM.formId && !GOOGLE_FORM.formId.startsWith("PASTE");
+}
+
+function sendOrderToSheet(o){
+  if (!formConfigured()) return;
+  const e = GOOGLE_FORM.entries;
+  const items = o.items.map(it =>
+    `${it.qty}x ${it.name}${it.variant ? " ("+it.variant+")" : ""} = ${it.amount}`
+  ).join(" | ");
+  const data = new URLSearchParams();
+  data.append(e.orderNo, o.orderNo);
+  data.append(e.name, o.name);
+  data.append(e.type, o.type);
+  data.append(e.tableOrDate, o.eventDateStr || (o.table ? "Table " + o.table : ""));
+  data.append(e.items, items);
+  data.append(e.total, o.total);
+  data.append(e.notes, o.notes || "");
+  fetch("https://docs.google.com/forms/d/e/" + GOOGLE_FORM.formId + "/formResponse", {
+    method: "POST",
+    mode: "no-cors",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: data.toString()
+  }).catch(()=>{});
+}
+
 /* ================= STATE ================= */
 let cart = {};   // key -> {name, variant, price, qty}
 let orderType = "Dine-in";
@@ -729,6 +795,8 @@ function placeOrder(){
     total: cartTotal()
   };
 
+  sendOrderToSheet(lastOrder);
+
   let rows = cartItems().map(([,v])=>`
     <tr>
       <td class="q">${v.qty}×</td>
@@ -754,6 +822,7 @@ function placeOrder(){
     </table>
     <div class="dash"></div>
     <div class="thanks">
+      ${formConfigured() ? "✓ Your order has been sent to Kaldi Coffee Taft.<br><br>" : ""}
       Please show this receipt at the counter<br>to confirm and pay for your order.<br><br>
       ☕ Thank you! See you again soon. ☕
     </div>`;
