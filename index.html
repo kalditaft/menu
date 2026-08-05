@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaldi Coffee Taft — Order Online</title>
+<style>
+  :root{
+    --brown:#2f3b22;
+    --brown-mid:#48562f;
+    --tan:#8a9a70;
+    --cream:#f2f4ea;
+    --card:#ffffff;
+    --accent:#6b8e4e;
+    --accent-dark:#4f6b38;
+    --green:#2e7d32;
+    --red:#c62828;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Avenir Next','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--cream);
+    color:var(--brown);
+    padding-bottom:90px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:var(--brown);
+    color:var(--cream);
+    text-align:center;
+    padding:26px 16px 18px;
+  }
+  header h1{
+    font-size:1.5rem;
+    letter-spacing:.35em;
+    font-weight:700;
+    text-transform:uppercase;
+  }
+  header p{font-size:.78rem;letter-spacing:.08em;opacity:.8;margin-top:6px}
+
+  /* ---------- CATEGORY NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:var(--brown-mid);
+    overflow-x:auto;
+    white-space:nowrap;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    display:inline-block;
+    background:none;border:none;
+    color:var(--cream);
+    padding:14px 16px;
+    font-size:.82rem;
+    font-weight:600;
+    letter-spacing:.04em;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    opacity:.75;
+  }
+  nav button.active{opacity:1;border-bottom-color:var(--accent)}
+
+  /* ---------- MENU ---------- */
+  main{max-width:900px;margin:0 auto;padding:18px 14px}
+  section{margin-bottom:34px;scroll-margin-top:64px}
+  section h2{
+    font-size:1.15rem;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+    margin-bottom:4px;
+    color:var(--brown);
+  }
+  section .subnote{font-size:.78rem;color:var(--tan);margin-bottom:14px}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:12px;
+  }
+  .item{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    box-shadow:0 1px 4px rgba(62,39,35,.08);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .item .name{font-weight:700;font-size:.95rem}
+  .item .desc{font-size:.78rem;color:#6e7b5a;line-height:1.35}
+  .item .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:auto;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .price{font-weight:700;color:var(--accent-dark);font-size:.95rem}
+  .addbtn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    padding:8px 18px;
+    font-size:.82rem;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .addbtn:active{transform:scale(.96)}
+  .sizebtns{display:flex;gap:8px;width:100%}
+  .sizebtns button{
+    flex:1;
+    background:#fff;
+    border:1.5px solid var(--accent);
+    color:var(--accent-dark);
+    border-radius:10px;
+    padding:8px 4px;
+    font-size:.78rem;
+    font-weight:700;
+    cursor:pointer;
+    line-height:1.3;
+  }
+  .sizebtns button:active{background:var(--accent);color:#fff}
+  .sizebtns button span{display:block;font-size:.72rem;font-weight:500;opacity:.75}
+
+  /* ---------- CART BAR ---------- */
+  #cartBar{
+    position:fixed;bottom:0;left:0;right:0;z-index:60;
+    background:var(--brown);
+    color:var(--cream);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 20px;
+    cursor:pointer;
+    box-shadow:0 -3px 10px rgba(0,0,0,.25);
+  }
+  #cartBar .count{
+    background:var(--accent);
+    border-radius:999px;
+    padding:3px 11px;
+    font-weight:700;
+    font-size:.85rem;
+    margin-right:10px;
+  }
+  #cartBar strong{font-size:1rem}
+  #cartBar .view{font-size:.82rem;font-weight:700;letter-spacing:.05em}
+
+  /* ---------- MODALS ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(30,15,10,.55);
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .overlay.open{display:flex}
+  .sheet{
+    background:var(--cream);
+    width:100%;max-width:520px;
+    max-height:88vh;
+    border-radius:20px 20px 0 0;
+    display:flex;flex-direction:column;
+    animation:up .22s ease;
+  }
+  @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+  .sheet-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 20px 10px;
+  }
+  .sheet-head h3{font-size:1.05rem;letter-spacing:.08em;text-transform:uppercase}
+  .closex{background:none;border:none;font-size:1.5rem;color:var(--brown);cursor:pointer;line-height:1}
+  .sheet-body{overflow-y:auto;padding:0 20px 16px;flex:1}
+  .cart-line{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 0;
+    border-bottom:1px dashed #cdd5bd;
+  }
+  .cart-line .info{flex:1}
+  .cart-line .info .n{font-weight:600;font-size:.88rem}
+  .cart-line .info .p{font-size:.78rem;color:#6e7b5a}
+  .qty{display:flex;align-items:center;gap:8px}
+  .qty button{
+    width:28px;height:28px;
+    border-radius:50%;
+    border:1.5px solid var(--accent);
+    background:#fff;
+    color:var(--accent-dark);
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    line-height:1;
+  }
+  .qty span{min-width:20px;text-align:center;font-weight:700;font-size:.9rem}
+  .line-total{font-weight:700;font-size:.88rem;min-width:64px;text-align:right}
+  .sheet-foot{
+    padding:14px 20px 22px;
+    border-top:2px solid #dde3cf;
+  }
+  .totalrow{
+    display:flex;justify-content:space-between;
+    font-size:1.05rem;font-weight:700;
+    margin-bottom:12px;
+  }
+  .bigbtn{
+    width:100%;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:14px;
+    font-size:.95rem;
+    font-weight:700;
+    letter-spacing:.05em;
+    cursor:pointer;
+  }
+  .bigbtn:disabled{opacity:.4;cursor:default}
+  .bigbtn.secondary{background:#fff;color:var(--brown);border:1.5px solid var(--tan);margin-top:10px}
+  .empty{text-align:center;color:var(--tan);padding:34px 0;font-size:.9rem}
+
+  /* ---------- CHECKOUT FORM ---------- */
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.8rem;font-weight:700;margin-bottom:5px;letter-spacing:.04em}
+  .field input,.field textarea{
+    width:100%;
+    border:1.5px solid #cdd5bd;
+    border-radius:10px;
+    padding:11px 12px;
+    font-size:.9rem;
+    font-family:inherit;
+    background:#fff;
+    color:var(--brown);
+  }
+  .field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+  .pills{display:flex;gap:8px}
+  .pills button{
+    flex:1;
+    padding:11px 4px;
+    border-radius:10px;
+    border:1.5px solid #cdd5bd;
+    background:#fff;
+    color:var(--brown);
+    font-weight:700;
+    font-size:.85rem;
+    cursor:pointer;
+  }
+  .pills button.sel{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+
+  /* ---------- FLAVOR PICKER ---------- */
+  .optbtn{
+    display:flex;justify-content:space-between;align-items:center;
+    width:100%;
+    background:#fff;
+    border:1.5px solid var(--accent);
+    color:var(--brown);
+    border-radius:12px;
+    padding:13px 16px;
+    font-size:.9rem;
+    font-weight:700;
+    cursor:pointer;
+    margin-bottom:10px;
+    font-family:inherit;
+  }
+  .optbtn span{color:var(--accent-dark);font-size:.85rem}
+  .optbtn:active{background:var(--accent);color:#fff}
+  .optbtn:active span{color:#fff}
+
+  /* ---------- RECEIPT ---------- */
+  #receiptWrap{align-items:center;padding:16px}
+  .receipt{
+    background:#fff;
+    width:100%;max-width:380px;
+    max-height:88vh;
+    overflow-y:auto;
+    padding:26px 22px;
+    font-family:'Courier New',monospace;
+    color:#222;
+    border-radius:6px;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .receipt h2{
+    text-align:center;
+    font-size:1.05rem;
+    letter-spacing:.25em;
+    margin-bottom:2px;
+  }
+  .receipt .addr{text-align:center;font-size:.68rem;margin-bottom:10px;color:#555}
+  .receipt .dash{border-top:1.5px dashed #999;margin:10px 0}
+  .receipt .meta{font-size:.75rem;line-height:1.6}
+  .receipt table{width:100%;font-size:.78rem;border-collapse:collapse}
+  .receipt td{padding:3px 0;vertical-align:top}
+  .receipt td.q{width:26px}
+  .receipt td.amt{text-align:right;white-space:nowrap}
+  .receipt .tot td{font-weight:700;font-size:.9rem;padding-top:8px}
+  .receipt .thanks{text-align:center;font-size:.74rem;margin-top:14px;line-height:1.6}
+  .receipt-btns{max-width:380px;width:100%;margin-top:12px}
+
+  @media print{
+    body *{visibility:hidden}
+    #receiptWrap,#receiptWrap .receipt,#receiptWrap .receipt *{visibility:visible}
+    #receiptWrap{position:absolute;inset:0;background:#fff;padding:0}
+    .receipt{box-shadow:none;max-height:none}
+    .receipt-btns{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kaldi Coffee Taft</h1>
+  <p>2195 Taft Ave, Malate, Manila</p>
+</header>
+
+<nav id="nav"></nav>
+<main id="menu"></main>
+
+<div id="cartBar" onclick="openCart()" style="display:none">
+  <div><span class="count" id="cartCount">0</span><strong id="cartBarTotal">₱0</strong></div>
+  <span class="view">View Order ➜</span>
+</div>
+
+<!-- FLAVOR PICKER -->
+<div class="overlay" id="optOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="optTitle">Choose a Flavor</h3>
+      <button class="closex" onclick="closeOptions()">×</button>
+    </div>
+    <div class="sheet-body" style="padding-bottom:24px">
+      <p style="font-size:.82rem;color:var(--tan);margin-bottom:12px">Pick one flavor:</p>
+      <div id="optBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="overlay" id="cartOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Your Order</h3>
+      <button class="closex" onclick="closeCart()">×</button>
+    </div>
+    <div class="sheet-body" id="cartBody"></div>
+    <div class="sheet-foot">
+      <div class="totalrow"><span>Total</span><span id="cartTotal">₱0</span></div>
+      <button class="bigbtn" id="checkoutBtn" onclick="openCheckout()">Proceed to Checkout</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="overlay" id="checkoutOverlay">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Checkout</h3>
+      <button class="closex" onclick="closeCheckout()">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>Name</label>
+        <input id="custName" type="text" placeholder="Your name" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Order Type</label>
+        <div class="pills">
+          <button type="button" id="pillDine" class="sel" onclick="setType('Dine-in')">Dine-in</button>
+          <button type="button" id="pillPick" onclick="setType('Pick-up')">Pick-up</button>
+        </div>
+      </div>
+      <div class="field" id="tableField">
+        <label>Table Number (optional)</label>
+        <input id="tableNum" type="text" placeholder="e.g. 5" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="orderNotes" rows="2" placeholder="Allergies, less ice, extra hot…"></textarea>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <div class="totalrow"><span>Total</span><span id="checkoutTotal">₱0</span></div>
+      <button class="bigbtn" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT -->
+<div class="overlay" id="receiptWrap">
+  <div style="display:flex;flex-direction:column;align-items:center;width:100%;max-height:100%;overflow-y:auto">
+    <div class="receipt" id="receiptPaper"></div>
+    <div class="receipt-btns">
+      <button class="bigbtn" onclick="window.print()">Print / Save Receipt</button>
+      <button class="bigbtn secondary" onclick="newOrder()">Start New Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= MENU DATA ================= */
+/* sizes: [ [label, price], ... ]  — single-price items use "price" */
+const MENU = [
+ {cat:"Appetizers", items:[
+   {name:"Wedge Cut Fries", price:235},
+   {name:"Cheesy Beef Nachos", price:235},
+   {name:"Cheesy Bacon Fries", price:265},
+   {name:"Spam Fries", price:265},
+   {name:"Chicken Poppers", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:265, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
+   {name:"Sizzling Cheese Corn", price:250},
+   {name:"Chicharon Bulaklak", price:325},
+   {name:"Tempura (6 pcs)", price:385},
+   {name:"Tempura (12 pcs)", desc:"Good for 2–3 persons", price:585},
+ ]},
+ {cat:"Mains & Rice Meals", items:[
+   {name:"Honey Bagoong Chicken", price:395},
+   {name:"Breaded Liempo", desc:"With garlic fried rice, egg, tomato, malunggay", price:220},
+   {name:"Corned Beef", desc:"With garlic fried rice, egg, potato wedge, tomato, malunggay", price:235},
+   {name:"Tocino", desc:"With garlic fried rice, egg, tomato, malunggay", price:195},
+   {name:"Garlic Tapa", desc:"With garlic fried rice, egg, tomato, malunggay", price:195},
+   {name:"Hungarian", desc:"With garlic fried rice, egg, tomato, malunggay", price:185},
+   {name:"Pork Tonkatsu", desc:"With garlic fried rice, egg, tomato, malunggay", price:185},
+   {name:"Honey Garlic Chicken", desc:"With garlic fried rice, egg, tomato, malunggay", price:210},
+   {name:"Pinoy Big Breakfast", desc:"Tocino, Korean spam, tapa, garlic fried rice, egg, tomato, malunggay", price:295},
+   {name:"Chicken Poppers Rice Meal", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:205, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
+   {name:"Tempura Rice Meal", desc:"3 pcs crispy tempura with fresh cabbage", price:220},
+ ]},
+ {cat:"Pasta & Sandwiches", items:[
+   {name:"Tuna Pesto", price:370},
+   {name:"Carbonara", price:370},
+   {name:"Longganisa Pomodoro", desc:"Sweet or Spicy", price:370},
+   {name:"Ham & Cheese Sandwich", price:235},
+   {name:"Tuna Melt", price:235},
+   {name:"Clubhouse", price:255},
+ ]},
+ {cat:"Desserts", items:[
+   {name:"Choco Banana Muffin", price:95},
+   {name:"Cookies", desc:"Red Velvet, Matcha, Biscoff, or Midnight Cheesecake", price:155},
+   {name:"Affogato", price:180},
+   {name:"Matcha Affogato", price:210},
+   {name:"Blueberry Cheesecake", price:240},
+ ]},
+ {cat:"Coffee", note:"Kaldi Blend — Dark Roast · Chinko 16oz / Yabasha 22oz", items:[
+   {name:"Americano", sizes:[["16oz",130],["22oz",145]]},
+   {name:"Latte", sizes:[["16oz",160],["22oz",175]]},
+   {name:"Cappuccino", sizes:[["16oz",160],["22oz",175]]},
+   {name:"White Mocha", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Dark Mocha", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Caramel Macchiato", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Barista Blend", sizes:[["16oz",185],["22oz",200]]},
+   {name:"Milo Espresso", sizes:[["16oz",185],["22oz",200]]},
+   {name:"Spanish Latte", sizes:[["16oz",185],["22oz",200]]},
+   {name:"Dirty Matcha", sizes:[["16oz",200],["22oz",215]]},
+   {name:"Vanilla Oat Latte", sizes:[["16oz",200],["22oz",215]]},
+   {name:"Cinnamon Latte", sizes:[["16oz",200],["22oz",215]]},
+   {name:"Biscoff Latte", sizes:[["16oz",200],["22oz",215]]},
+ ]},
+ {cat:"Kaldi Premier", note:"Canvas Blend — Medium Roast · Brazil Santos & Brazil Cerrado beans · 16oz", items:[
+   {name:"Tsoknut Latte", desc:"Espresso with milk and sweet, peanuty tsoknut", price:230},
+   {name:"Seasalt Latte", desc:"Creamy espresso topped with light sea salt foam", price:235},
+   {name:"Honey Oat Latte", desc:"Espresso with oat milk and a hint of honey", price:260},
+   {name:"Kaldi's Kori Kohi", desc:"Coffee ice cubes served with milk and a hint of brown sugar", price:255},
+   {name:"Peanut Butter Latte", desc:"Espresso with creamy peanut butter and milk", price:245},
+   {name:"Kape Float", desc:"Vietnamese-style iced coffee topped with vanilla ice cream", price:245},
+   {name:"Dirty Batirol", desc:"Espresso with rich tablea chocolate, milk, and a touch of asin tibuok", price:240},
+ ]},
+ {cat:"Non-Coffee", note:"Iced · Chinko 16oz / Yabasha 22oz", items:[
+   {name:"Pink Lemonade", sizes:[["16oz",160],["22oz",175]]},
+   {name:"Lychee", sizes:[["16oz",160],["22oz",175]]},
+   {name:"Green Apple", sizes:[["16oz",160],["22oz",175]]},
+   {name:"White Chocolate", sizes:[["16oz",170],["22oz",185]]},
+   {name:"Dark Chocolate", sizes:[["16oz",170],["22oz",185]]},
+   {name:"Strawberry Milk", sizes:[["16oz",170],["22oz",185]]},
+   {name:"Tsokolate de Batirol", sizes:[["16oz",180],["22oz",195]]},
+   {name:"Ube Cream", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Matcha Cream", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Matcha Strawberry", sizes:[["16oz",200],["22oz",215]]},
+   {name:"White Chocolate Oreo", sizes:[["16oz",200],["22oz",215]]},
+ ]},
+ {cat:"Tea", note:"Chinko 16oz / Yabasha 22oz", items:[
+   {name:"Strawberry Black Tea", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Strawberry Hibiscus", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Dalandan Tea", sizes:[["16oz",175],["22oz",190]]},
+   {name:"Green Apple Tea", sizes:[["16oz",175],["22oz",190]]},
+ ]},
+ {cat:"Sodas & Others", items:[
+   {name:"Ginger Ale", price:95},
+   {name:"Soda Water", price:95},
+   {name:"Tonic Water", price:95},
+   {name:"Sola Lemon", price:130},
+   {name:"Sola Apple", price:130},
+   {name:"Sola Peach", price:130},
+   {name:"Coke 1.5L", price:200},
+   {name:"Coke Zero 1.5L", price:200},
+   {name:"Sprite 1.5L", price:200},
+ ]},
+ {cat:"Customize Your Coffee", note:"Add these to any drink — the barista will apply them to your coffee", items:[
+   {name:"Extra Espresso Shot", price:50},
+   {name:"Syrup", price:50},
+   {name:"Sauce", price:50},
+   {name:"Topping", desc:"Nata or Coffee Jelly", price:40},
+   {name:"Milk Upgrade", desc:"Breve or Oat", price:50},
+ ]},
+ {cat:"Cocktails & Wine", items:[
+   {name:"Margarita", desc:"Tequila, triple sec, and lime juice", price:315},
+   {name:"Mojito", desc:"White rum, mint, lime", price:315},
+   {name:"Amaretto Sour", desc:"Amaretto liquor, lemon", price:345},
+   {name:"Sangria", desc:"Red wine, lychee, dried fruits", price:345},
+   {name:"Cosmopolitan", desc:"Vodka, triple sec, lime", price:345},
+   {name:"Old Fashioned", desc:"Whiskey, bitters and sugar", price:345},
+   {name:"Negroni", desc:"Gin, Campari, and sweet vermouth", price:345},
+   {name:"Sauvignon Blanc (Bottle)", price:1200},
+   {name:"Cabernet Merlot (Bottle)", price:1200},
+   {name:"Rosè (Bottle)", price:1200},
+   {name:"Pink Moscato (Bottle)", price:1200},
+   {name:"Add-on: Lemon", price:50},
+   {name:"Add-on: Orange", price:80},
+ ]},
+ {cat:"Hard Drinks", note:"By the glass or by the bottle", items:[
+   {name:"Bacardi Gold (Rum)", sizes:[["Glass",275],["Bottle",2500]]},
+   {name:"Jose Cuervo (Tequila)", sizes:[["Glass",295],["Bottle",3000]]},
+   {name:"JW Black Label (Whisky)", sizes:[["Glass",295],["Bottle",3000]]},
+   {name:"Hennessy (Cognac)", sizes:[["Glass",325],["Bottle",3500]]},
+   {name:"Jack Daniel's (Whiskey)", sizes:[["Glass",295],["Bottle",3000]]},
+   {name:"Jim Beam (Bourbon)", sizes:[["Glass",275],["Bottle",2500]]},
+   {name:"Tanqueray (Gin)", sizes:[["Glass",275],["Bottle",2500]]},
+   {name:"Stolichnaya (Vodka)", sizes:[["Glass",275],["Bottle",2500]]},
+   {name:"Belvedere (Vodka)", sizes:[["Bottle",5000]]},
+   {name:"Grey Goose (Vodka)", sizes:[["Bottle",4000]]},
+ ]},
+ {cat:"Beers", items:[
+   {name:"San Mig Light", price:95},
+   {name:"San Mig Apple", price:95},
+   {name:"Pale Pilsen", price:95},
+   {name:"Crazy Carabao Pilsner", price:165},
+   {name:"Crazy Carabao Pale IPA", price:185},
+ ]},
+];
+
+/* ================= STATE ================= */
+let cart = {};   // key -> {name, variant, price, qty}
+let orderType = "Dine-in";
+
+const peso = n => "₱" + n.toLocaleString("en-PH");
+
+/* ================= RENDER MENU ================= */
+const navEl = document.getElementById("nav");
+const menuEl = document.getElementById("menu");
+
+MENU.forEach((sec, si) => {
+  const id = "sec" + si;
+
+  const btn = document.createElement("button");
+  btn.textContent = sec.cat;
+  btn.onclick = () => {
+    document.getElementById(id).scrollIntoView({behavior:"smooth"});
+  };
+  navEl.appendChild(btn);
+
+  const s = document.createElement("section");
+  s.id = id;
+  let html = `<h2>${sec.cat}</h2>`;
+  if (sec.note) html += `<div class="subnote">${sec.note}</div>`;
+  html += `<div class="grid">`;
+  sec.items.forEach((it, ii) => {
+    html += `<div class="item"><div class="name">${it.name}</div>`;
+    if (it.desc) html += `<div class="desc">${it.desc}</div>`;
+    if (it.sizes) {
+      html += `<div class="row"><div class="sizebtns">`;
+      it.sizes.forEach((sz, zi) => {
+        html += `<button onclick="addSized(${si},${ii},${zi})">${sz[0]}<span>${peso(sz[1])}</span></button>`;
+      });
+      html += `</div></div>`;
+    } else {
+      html += `<div class="row"><span class="price">${peso(it.price)}</span>
+               <button class="addbtn" onclick="addItem(${si},${ii})">Add +</button></div>`;
+    }
+    html += `</div>`;
+  });
+  html += `</div>`;
+  s.innerHTML = html;
+  menuEl.appendChild(s);
+});
+
+/* highlight nav on scroll */
+const navBtns = navEl.querySelectorAll("button");
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = +e.target.id.replace("sec","");
+      navBtns.forEach((b,i)=>b.classList.toggle("active", i===idx));
+      navBtns[idx].scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+    }
+  });
+}, {rootMargin:"-20% 0px -70% 0px"});
+document.querySelectorAll("section").forEach(s=>observer.observe(s));
+
+/* ================= CART ================= */
+function addToCart(name, variant, price){
+  const key = name + "|" + variant;
+  if (!cart[key]) cart[key] = {name, variant, price, qty:0};
+  cart[key].qty++;
+  updateCartUI();
+}
+function addItem(si,ii){
+  const it = MENU[si].items[ii];
+  if (it.options){ openOptions(si,ii); return; }
+  addToCart(it.name, "", it.price);
+}
+
+/* ---- flavor / option picker ---- */
+let optTarget = null;
+function openOptions(si,ii){
+  const it = MENU[si].items[ii];
+  optTarget = it;
+  document.getElementById("optTitle").textContent = it.name;
+  document.getElementById("optBody").innerHTML = it.options.map((o,i)=>
+    `<button class="optbtn" onclick="chooseOption(${i})">${o}<span>${peso(it.price)}</span></button>`
+  ).join("");
+  document.getElementById("optOverlay").classList.add("open");
+}
+function closeOptions(){
+  document.getElementById("optOverlay").classList.remove("open");
+  optTarget = null;
+}
+function chooseOption(i){
+  addToCart(optTarget.name, optTarget.options[i], optTarget.price);
+  closeOptions();
+}
+function addSized(si,ii,zi){
+  const it = MENU[si].items[ii];
+  const sz = it.sizes[zi];
+  addToCart(it.name, sz[0], sz[1]);
+}
+function changeQty(key, d){
+  cart[key].qty += d;
+  if (cart[key].qty <= 0) delete cart[key];
+  updateCartUI();
+  renderCartBody();
+}
+function cartItems(){ return Object.entries(cart); }
+function cartCount(){ return cartItems().reduce((a,[,v])=>a+v.qty,0); }
+function cartTotal(){ return cartItems().reduce((a,[,v])=>a+v.qty*v.price,0); }
+
+function updateCartUI(){
+  const c = cartCount();
+  document.getElementById("cartBar").style.display = c ? "flex" : "none";
+  document.getElementById("cartCount").textContent = c;
+  document.getElementById("cartBarTotal").textContent = peso(cartTotal());
+}
+
+function renderCartBody(){
+  const body = document.getElementById("cartBody");
+  const items = cartItems();
+  if (!items.length){
+    body.innerHTML = `<div class="empty">Your order is empty.<br>Add something delicious ☕</div>`;
+  } else {
+    body.innerHTML = items.map(([key,v])=>`
+      <div class="cart-line">
+        <div class="info">
+          <div class="n">${v.name}${v.variant ? " · "+v.variant : ""}</div>
+          <div class="p">${peso(v.price)} each</div>
+        </div>
+        <div class="qty">
+          <button onclick="changeQty('${key.replace(/'/g,"\\'")}',-1)">−</button>
+          <span>${v.qty}</span>
+          <button onclick="changeQty('${key.replace(/'/g,"\\'")}',1)">+</button>
+        </div>
+        <div class="line-total">${peso(v.qty*v.price)}</div>
+      </div>`).join("");
+  }
+  document.getElementById("cartTotal").textContent = peso(cartTotal());
+  document.getElementById("checkoutBtn").disabled = !items.length;
+}
+
+function openCart(){ renderCartBody(); document.getElementById("cartOverlay").classList.add("open"); }
+function closeCart(){ document.getElementById("cartOverlay").classList.remove("open"); }
+
+/* ================= CHECKOUT ================= */
+function setType(t){
+  orderType = t;
+  document.getElementById("pillDine").classList.toggle("sel", t==="Dine-in");
+  document.getElementById("pillPick").classList.toggle("sel", t==="Pick-up");
+  document.getElementById("tableField").style.display = t==="Dine-in" ? "" : "none";
+}
+function openCheckout(){
+  closeCart();
+  document.getElementById("checkoutTotal").textContent = peso(cartTotal());
+  document.getElementById("checkoutOverlay").classList.add("open");
+}
+function closeCheckout(){ document.getElementById("checkoutOverlay").classList.remove("open"); }
+
+/* ================= RECEIPT ================= */
+function placeOrder(){
+  const name = document.getElementById("custName").value.trim();
+  if (!name){ document.getElementById("custName").focus(); return; }
+
+  const table = document.getElementById("tableNum").value.trim();
+  const notes = document.getElementById("orderNotes").value.trim();
+  const now = new Date();
+  const orderNo = "K" + now.getFullYear().toString().slice(-2)
+    + String(now.getMonth()+1).padStart(2,"0")
+    + String(now.getDate()).padStart(2,"0")
+    + "-" + String(Math.floor(1000 + Math.random()*9000));
+
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+  let rows = cartItems().map(([,v])=>`
+    <tr>
+      <td class="q">${v.qty}×</td>
+      <td>${esc(v.name)}${v.variant ? " ("+v.variant+")" : ""}</td>
+      <td class="amt">${peso(v.qty*v.price)}</td>
+    </tr>`).join("");
+
+  document.getElementById("receiptPaper").innerHTML = `
+    <h2>KALDI COFFEE TAFT</h2>
+    <div class="addr">2195 Taft Ave, Malate, Manila</div>
+    <div class="dash"></div>
+    <div class="meta">
+      Order #: <strong>${orderNo}</strong><br>
+      Date: ${now.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})}
+      &nbsp; ${now.toLocaleTimeString("en-PH",{hour:"2-digit",minute:"2-digit"})}<br>
+      Name: ${esc(name)}<br>
+      Type: ${orderType}${orderType==="Dine-in" && table ? " · Table "+esc(table) : ""}
+      ${notes ? "<br>Notes: "+esc(notes) : ""}
+    </div>
+    <div class="dash"></div>
+    <table>${rows}
+      <tr class="tot"><td></td><td>TOTAL</td><td class="amt">${peso(cartTotal())}</td></tr>
+    </table>
+    <div class="dash"></div>
+    <div class="thanks">
+      Please show this receipt at the counter<br>to confirm and pay for your order.<br><br>
+      ☕ Thank you! See you again soon. ☕
+    </div>`;
+
+  closeCart();
+  closeCheckout();
+  document.getElementById("receiptWrap").classList.add("open");
+}
+
+function newOrder(){
+  cart = {};
+  updateCartUI();
+  document.getElementById("receiptWrap").classList.remove("open");
+  document.getElementById("custName").value = "";
+  document.getElementById("tableNum").value = "";
+  document.getElementById("orderNotes").value = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+</script>
+</body>
+</html>
