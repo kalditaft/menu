@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Kaldi Coffee Taft — Advance Order</title>
+<meta name="description" content="Order ahead from Kaldi Coffee Taft — coffee, rice meals, pasta, desserts and more. 2195 Taft Ave, Malate, Manila.">
+<meta property="og:title" content="Kaldi Coffee Taft — Advance Order">
+<meta property="og:description" content="Order ahead from Kaldi Coffee Taft — coffee, rice meals, pasta, desserts and more. 2195 Taft Ave, Malate, Manila.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kalditaft.github.io/menu/">
 <style>
   :root{
     --brown:#2f3b22;
@@ -48,6 +53,12 @@
     letter-spacing:.35em;
     font-weight:700;
     text-transform:uppercase;
+  }
+  #headerLogo{
+    display:none;
+    height:64px;
+    margin:0 auto 10px;
+    filter:invert(1);   /* black linework -> cream on the dark header */
   }
   header p{font-size:.78rem;letter-spacing:.08em;opacity:.8;margin-top:6px}
 
@@ -384,6 +395,7 @@
 </div>
 
 <header>
+  <img id="headerLogo" alt="Kaldi Coffee Taft logo">
   <h1>Kaldi Coffee Taft</h1>
   <p>2195 Taft Ave, Malate, Manila</p>
 </header>
@@ -481,119 +493,99 @@
 /* sizes: [ [label, price], ... ]  — single-price items use "price" */
 const MENU = [
  {cat:"Appetizers", items:[
-   {name:"Wedge Cut Fries", price:235},
-   {name:"Cheesy Beef Nachos", price:235},
-   {name:"Cheesy Bacon Fries", price:265},
-   {name:"Spam Fries", price:265},
-   {name:"Chicken Poppers", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:265, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
-   {name:"Sizzling Cheese Corn", price:250},
-   {name:"Chicharon Bulaklak", price:325},
-   {name:"Tempura (6 pcs)", price:385},
-   {name:"Tempura (12 pcs)", desc:"Good for 2–3 persons", price:585},
+   {name:"Wedge Cut Fries", price:245},
+   {name:"Cheesy Beef Nachos", price:275},
+   {name:"Cheesy Bacon Fries", price:275},
+   {name:"Truffle Fries", price:295},
+   {name:"Spam Fries", price:275},
+   {name:"Chicken Poppers", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:285, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
+   {name:"Bagnet Sisig", price:345},
+   {name:"Lechon Kawali", price:340},
+   {name:"Sizzling Cheesecorn", price:285},
+   {name:"Chicharon Bulaklak", price:395},
+   {name:"Spicy Hungarian", price:295},
  ]},
- {cat:"Mains & Rice Meals", items:[
-   {name:"Honey Bagoong Chicken", price:395},
-   {name:"Breaded Liempo", desc:"With garlic fried rice, egg, tomato, malunggay", price:220},
-   {name:"Corned Beef", desc:"With garlic fried rice, egg, potato wedge, tomato, malunggay", price:235},
-   {name:"Tocino", desc:"With garlic fried rice, egg, tomato, malunggay", price:195},
-   {name:"Garlic Tapa", desc:"With garlic fried rice, egg, tomato, malunggay", price:195},
-   {name:"Hungarian", desc:"With garlic fried rice, egg, tomato, malunggay", price:185},
-   {name:"Pork Tonkatsu", desc:"With garlic fried rice, egg, tomato, malunggay", price:185},
-   {name:"Honey Garlic Chicken", desc:"With garlic fried rice, egg, tomato, malunggay", price:210},
-   {name:"Pinoy Big Breakfast", desc:"Tocino, Korean spam, tapa, garlic fried rice, egg, tomato, malunggay", price:295},
-   {name:"Chicken Poppers Rice Meal", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:205, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
-   {name:"Tempura Rice Meal", desc:"3 pcs crispy tempura with fresh cabbage", price:220},
+ {cat:"Rice Meals", items:[
+   {name:"Breaded Liempo", desc:"With garlic fried rice, egg, tomato, malunggay", price:245},
+   {name:"Corned Beef", desc:"With garlic fried rice, egg, potato wedge, tomato, malunggay", price:230},
+   {name:"Tocino", desc:"With garlic fried rice, egg, tomato, malunggay", price:215},
+   {name:"Garlic Tapa", desc:"With garlic fried rice, egg, tomato, malunggay", price:215},
+   {name:"Hungarian", desc:"With garlic fried rice, egg, tomato, malunggay", price:215},
+   {name:"Pork Tonkatsu", desc:"With garlic fried rice, egg, tomato, malunggay", price:215},
+   {name:"Honey Garlic Chicken", desc:"With garlic fried rice, egg, tomato, malunggay", price:240},
+   {name:"Chicken Poppers Rice Meal", desc:"Choose a flavor: Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:230, options:["Honey Butter","Korean","Buffalo","Garlic Parmesan","Salted Egg"]},
+   {name:"Lechon Kawali Rice Meal", price:260},
  ]},
  {cat:"Pasta & Sandwiches", items:[
-   {name:"Tuna Pesto", price:370},
-   {name:"Carbonara", price:370},
-   {name:"Longganisa Pomodoro", desc:"Sweet or Spicy", price:370},
-   {name:"Ham & Cheese Sandwich", price:235},
-   {name:"Tuna Melt", price:235},
-   {name:"Clubhouse", price:255},
- ]},
- {cat:"Desserts", items:[
-   {name:"Choco Banana Muffin", price:95},
-   {name:"Cookies", desc:"Red Velvet, Matcha, Biscoff, or Midnight Cheesecake", price:155},
-   {name:"Affogato", price:180},
-   {name:"Matcha Affogato", price:210},
-   {name:"Blueberry Cheesecake", price:240},
+   {name:"Bacon Carbonara", price:330},
+   {name:"Chicken Pesto", price:345},
+   {name:"Mac & Cheese", price:340},
+   {name:"Ham & Cheese Sandwich", price:265},
+   {name:"Tuna Melt", price:265},
+   {name:"Clubhouse", price:275},
  ]},
  {cat:"Coffee", note:"Kaldi Blend — Dark Roast · Chinko 16oz / Yabasha 22oz · 16oz available hot or iced", temp:true, items:[
-   {name:"Americano", sizes:[["16oz",130],["22oz",145]]},
-   {name:"Latte", sizes:[["16oz",160],["22oz",175]]},
-   {name:"Cappuccino", sizes:[["16oz",160],["22oz",175]]},
-   {name:"White Mocha", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Dark Mocha", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Caramel Macchiato", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Barista Blend", sizes:[["16oz",185],["22oz",200]]},
-   {name:"Milo Espresso", sizes:[["16oz",185],["22oz",200]]},
-   {name:"Spanish Latte", sizes:[["16oz",185],["22oz",200]]},
-   {name:"Dirty Matcha", sizes:[["16oz",200],["22oz",215]]},
-   {name:"Vanilla Oat Latte", sizes:[["16oz",200],["22oz",215]]},
-   {name:"Cinnamon Latte", sizes:[["16oz",200],["22oz",215]]},
-   {name:"Biscoff Latte", sizes:[["16oz",200],["22oz",215]]},
+   {name:"Americano", sizes:[["16oz",130],["22oz",150]]},
+   {name:"Latte", sizes:[["16oz",150],["22oz",170]]},
+   {name:"Nutella Latte", sizes:[["16oz",190],["22oz",210]]},
+   {name:"Caramel Macchiato", sizes:[["16oz",190],["22oz",210]]},
+   {name:"Spanish Latte", sizes:[["16oz",195],["22oz",215]]},
+   {name:"Cookies & Cream", sizes:[["16oz",195],["22oz",215]]},
+   {name:"White Mocha", sizes:[["16oz",195],["22oz",215]]},
+   {name:"Dark Mocha", sizes:[["16oz",205],["22oz",225]]},
+   {name:"Vanilla Oat Latte", sizes:[["16oz",205],["22oz",225]]},
  ]},
  {cat:"Kaldi Premier", note:"Canvas Blend — Medium Roast · Brazil Santos & Brazil Cerrado beans · 16oz", items:[
    {name:"Tsoknut Latte", desc:"Espresso with milk and sweet, peanuty tsoknut", price:230},
    {name:"Seasalt Latte", desc:"Creamy espresso topped with light sea salt foam", price:235},
-   {name:"Honey Oat Latte", desc:"Espresso with oat milk and a hint of honey", price:260},
-   {name:"Kaldi's Kori Kohi", desc:"Coffee ice cubes served with milk and a hint of brown sugar", price:255},
-   {name:"Peanut Butter Latte", desc:"Espresso with creamy peanut butter and milk", price:245},
-   {name:"Kape Float", desc:"Vietnamese-style iced coffee topped with vanilla ice cream", price:245},
-   {name:"Dirty Batirol", desc:"Espresso with rich tablea chocolate, milk, and a touch of asin tibuok", price:240},
+   {name:"Honey Oat Latte", desc:"Espresso with oat milk and a hint of honey", price:240},
+   {name:"Kaldi's Kori Kohi", desc:"Coffee ice cubes served with milk and a hint of brown sugar", price:245},
+   {name:"Peanut Latte", desc:"Espresso with creamy peanut butter and milk", price:245},
+   {name:"Kape Float", desc:"Vietnamese-style iced coffee topped with vanilla ice cream", price:255},
+   {name:"Biscoff Latte", price:260},
+   {name:"Pastillas Latte", price:260},
+ ]},
+ {cat:"Matcha Series", items:[
+   {name:"Matcha Cream", price:220},
+   {name:"Matcha Pudding", price:290},
+   {name:"Matcha Seasalt", price:270},
+   {name:"Matcha Strawberry", price:270},
+   {name:"Matcha Cereal", price:270},
  ]},
  {cat:"Non-Coffee", note:"Iced · Chinko 16oz / Yabasha 22oz", items:[
-   {name:"Pink Lemonade", sizes:[["16oz",160],["22oz",175]]},
-   {name:"Lychee", sizes:[["16oz",160],["22oz",175]]},
-   {name:"Green Apple", sizes:[["16oz",160],["22oz",175]]},
-   {name:"White Chocolate", sizes:[["16oz",170],["22oz",185]]},
-   {name:"Dark Chocolate", sizes:[["16oz",170],["22oz",185]]},
-   {name:"Strawberry Milk", sizes:[["16oz",170],["22oz",185]]},
-   {name:"Tsokolate de Batirol", sizes:[["16oz",180],["22oz",195]]},
+   {name:"Strawberry Milk", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Tsokolate de Batirol", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Dark Chocolate", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Artisinal Chocolate", sizes:[["16oz",190],["22oz",205]]},
+   {name:"White Choco Oreo", sizes:[["16oz",190],["22oz",205]]},
    {name:"Ube Cream", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Matcha Cream", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Matcha Strawberry", sizes:[["16oz",200],["22oz",215]]},
-   {name:"White Chocolate Oreo", sizes:[["16oz",200],["22oz",215]]},
  ]},
- {cat:"Tea", note:"Chinko 16oz / Yabasha 22oz · 16oz available hot or iced", temp:true, items:[
-   {name:"Strawberry Black Tea", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Strawberry Hibiscus", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Dalandan Tea", sizes:[["16oz",175],["22oz",190]]},
-   {name:"Green Apple Tea", sizes:[["16oz",175],["22oz",190]]},
+ {cat:"Refreshers", items:[
+   {name:"Pink Lemonade", price:185},
+   {name:"Lychee", price:185},
+   {name:"Green Apple", price:185},
  ]},
- {cat:"Sodas & Others", items:[
-   {name:"Ginger Ale", price:95},
-   {name:"Soda Water", price:95},
-   {name:"Tonic Water", price:95},
-   {name:"Sola Lemon", price:130},
-   {name:"Sola Apple", price:130},
-   {name:"Sola Peach", price:130},
-   {name:"Coke 1.5L", price:200},
-   {name:"Coke Zero 1.5L", price:200},
-   {name:"Sprite 1.5L", price:200},
+ {cat:"Tea", note:"Available hot or iced", items:[
+   {name:"Green Apple Black Tea", price:180, options:["Hot","Iced"], optPrompt:"Hot or iced?"},
+   {name:"Strawberry Hibiscus", price:180, options:["Hot","Iced"], optPrompt:"Hot or iced?"},
  ]},
- {cat:"Customize Your Coffee", note:"Add these to any drink — the barista will apply them to your coffee", items:[
-   {name:"Extra Espresso Shot", price:50},
-   {name:"Syrup", price:50},
-   {name:"Sauce", price:50},
-   {name:"Topping", desc:"Nata or Coffee Jelly", price:40},
-   {name:"Milk Upgrade", desc:"Breve or Oat", price:50},
- ]},
- {cat:"Cocktails & Wine", items:[
+ {cat:"Cocktails", items:[
    {name:"Margarita", desc:"Tequila, triple sec, and lime juice", price:315},
    {name:"Mojito", desc:"White rum, mint, lime", price:315},
    {name:"Amaretto Sour", desc:"Amaretto liquor, lemon", price:345},
    {name:"Sangria", desc:"Red wine, lychee, dried fruits", price:345},
    {name:"Cosmopolitan", desc:"Vodka, triple sec, lime", price:345},
-   {name:"Old Fashioned", desc:"Whiskey, bitters and sugar", price:345},
    {name:"Negroni", desc:"Gin, Campari, and sweet vermouth", price:345},
-   {name:"Sauvignon Blanc (Bottle)", price:1200},
-   {name:"Cabernet Merlot (Bottle)", price:1200},
-   {name:"Rosè (Bottle)", price:1200},
-   {name:"Pink Moscato (Bottle)", price:1200},
-   {name:"Add-on: Lemon", price:50},
-   {name:"Add-on: Orange", price:80},
+   {name:"Pink Lady", price:345},
+   {name:"Black Russian", price:345},
+   {name:"Paloma", price:345},
+   {name:"Tequila Sunrise", price:345},
+   {name:"Mexican Sunset", price:345},
+ ]},
+ {cat:"Pitcher Cocktails", items:[
+   {name:"Kaldi Strawberry Sunset", price:499},
+   {name:"Kaldi Pineapple Fizz", price:499},
+   {name:"Kaldi Cranberry Punch", price:499},
  ]},
  {cat:"Hard Drinks", note:"By the glass or by the bottle", items:[
    {name:"Bacardi Gold (Rum)", sizes:[["Glass",275],["Bottle",2500]]},
@@ -602,17 +594,12 @@ const MENU = [
    {name:"Hennessy (Cognac)", sizes:[["Glass",325],["Bottle",3500]]},
    {name:"Jack Daniel's (Whiskey)", sizes:[["Glass",295],["Bottle",3000]]},
    {name:"Jim Beam (Bourbon)", sizes:[["Glass",275],["Bottle",2500]]},
-   {name:"Tanqueray (Gin)", sizes:[["Glass",275],["Bottle",2500]]},
-   {name:"Stolichnaya (Vodka)", sizes:[["Glass",275],["Bottle",2500]]},
-   {name:"Belvedere (Vodka)", sizes:[["Bottle",5000]]},
    {name:"Grey Goose (Vodka)", sizes:[["Bottle",4000]]},
  ]},
  {cat:"Beers", items:[
-   {name:"San Mig Light", price:95},
-   {name:"San Mig Apple", price:95},
-   {name:"Pale Pilsen", price:95},
-   {name:"Crazy Carabao Pilsner", price:165},
-   {name:"Crazy Carabao Pale IPA", price:185},
+   {name:"San Mig Light", price:105},
+   {name:"San Mig Apple", price:105},
+   {name:"Pale Pilsen", price:105},
  ]},
 ];
 
@@ -691,25 +678,29 @@ function sendOrderToSheet(o){
    pattern stays off. */
 const LOGO_SRC = "data:image/png;base64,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";
 
-/* ---- scattered watermark background (uses the real logo only) ---- */
+/* ---- scattered watermark background (uses the real logo only) ----
+   One logo per grid cell with a small jitter, so marks never overlap. */
 (function(){
   if (!LOGO_SRC) return;
   const holder = document.getElementById("bgDecor");
   let html = "";
-  const N = 16;
-  for (let i = 0; i < N; i++){
-    const size = 34 + Math.random() * 44;         // 34–78px
-    const x = Math.random() * 94;                 // %
-    const y = Math.random() * 94;
-    const rot = -30 + Math.random() * 60;
-    const op = (0.15 + Math.random() * 0.15).toFixed(2); // 0.15–0.30
-    html += `<img src="${LOGO_SRC}" width="${size}" height="${size}" alt=""
-      style="position:absolute;left:${x}%;top:${y}%;transform:rotate(${rot}deg);opacity:${op}">`;
+  const COLS = 4, ROWS = 4;
+  const cellW = 100 / COLS, cellH = 100 / ROWS;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const size = 30 + Math.random() * 22;                 // 30–52px
+      const x = c * cellW + 3 + Math.random() * 8;          // stays inside its cell
+      const y = r * cellH + 3 + Math.random() * 8;
+      const rot = -30 + Math.random() * 60;
+      const op = (0.15 + Math.random() * 0.15).toFixed(2);  // 0.15–0.30
+      html += `<img src="${LOGO_SRC}" width="${size}" height="${size}" alt=""
+        style="position:absolute;left:${x}%;top:${y}%;transform:rotate(${rot}deg);opacity:${op}">`;
+    }
   }
   holder.innerHTML = html;
 })();
 
-/* ---- splash uses the real logo when available ---- */
+/* ---- splash + header use the real logo when available ---- */
 (function(){
   if (!LOGO_SRC) return;
   const svg = document.querySelector("#splash svg");
@@ -719,6 +710,8 @@ const LOGO_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAYAAAB5
     img.alt = "Kaldi Coffee Taft logo";
     svg.replaceWith(img);
   }
+  const h = document.getElementById("headerLogo");
+  if (h){ h.src = LOGO_SRC; h.style.display = "block"; }
 })();
 
 /* ================= LOADING SPLASH ================= */
@@ -843,7 +836,7 @@ function openOptions(si,ii){
   const it = MENU[si].items[ii];
   optTarget = it;
   document.getElementById("optTitle").textContent = it.name;
-  document.getElementById("optSub").textContent = "Pick one flavor:";
+  document.getElementById("optSub").textContent = it.optPrompt || "Pick one flavor:";
   document.getElementById("optBody").innerHTML = it.options.map((o,i)=>
     `<button class="optbtn" onclick="chooseOption(${i})">${o}<span>${peso(it.price)}</span></button>`
   ).join("");
