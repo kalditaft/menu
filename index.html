@@ -569,6 +569,13 @@ const MENU = [
    {name:"Green Apple Black Tea", price:180, options:["Hot","Iced"], optPrompt:"Hot or iced?"},
    {name:"Strawberry Hibiscus", price:180, options:["Hot","Iced"], optPrompt:"Hot or iced?"},
  ]},
+ {cat:"Desserts", note:"★ Featured on our in-store board", items:[
+   {name:"Red Velvet Crinkles", price:225},
+   {name:"Chocolate Almond Cookies", desc:"Thick, chewy chocolate chip cookies mixed with toasted sliced almonds", price:90},
+   {name:"Tablea Peanut Butter Stuffed Cookies", star:true, desc:"Soft-baked chocolate cookies infused with local tablea and stuffed with a creamy tablea peanut butter core", price:110},
+   {name:"Cranberry Dark Core Blondies", star:true, desc:"Chewy white chocolate blondies topped with tart dried cranberries and filled with a dark chocolate center", price:85},
+   {name:"Matcha White Chocolate Blondies", star:true, desc:"Earthy ceremonial-style matcha blondies studded with sweet white chocolate chips", price:85},
+ ]},
  {cat:"Cocktails", items:[
    {name:"Margarita", desc:"Tequila, triple sec, and lime juice", price:315},
    {name:"Mojito", desc:"White rum, mint, lime", price:315},
@@ -785,7 +792,7 @@ MENU.forEach((sec, si) => {
   if (sec.note) html += `<div class="subnote">${sec.note}</div>`;
   html += `<div class="grid">`;
   sec.items.forEach((it, ii) => {
-    html += `<div class="item"><div class="name">${it.name}</div>`;
+    html += `<div class="item"><div class="name">${it.star ? '<span style="color:#b3283a">★</span> ' : ""}${it.name}</div>`;
     if (it.desc) html += `<div class="desc">${it.desc}</div>`;
     if (it.sizes) {
       html += `<div class="row"><div class="sizebtns">`;
