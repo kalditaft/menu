@@ -144,6 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .size small{font-weight:600;color:var(--muted);font-size:.7rem;margin-right:4px}
 .temps{display:flex;gap:4px}
 .temps span{display:inline-flex;align-items:center;gap:3px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-radius:6px;padding:3px 6px;background:var(--sage-100)}
+.star{color:#b3283a}
 .tag{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--olive-600);background:var(--sage-100);padding:3px 7px;border-radius:6px}
 .empty{text-align:center;color:var(--muted);padding:40px 0;display:none}
 
@@ -337,6 +338,13 @@ const MENU = [
    {name:"Tuna Melt", price:265},
    {name:"Clubhouse", price:275},
  ]},
+ {cat:"Desserts", note:"★ Featured on our in-store board", items:[
+   {name:"Red Velvet Crinkles", price:225},
+   {name:"Chocolate Almond Cookies", desc:"Thick, chewy chocolate chip cookies mixed with toasted sliced almonds", price:90},
+   {name:"Tablea Peanut Butter Stuffed Cookies", star:true, desc:"Soft-baked chocolate cookies infused with local tablea and stuffed with a creamy tablea peanut butter core", price:110},
+   {name:"Cranberry Dark Core Blondies", star:true, desc:"Chewy white chocolate blondies topped with tart dried cranberries and filled with a dark chocolate center", price:85},
+   {name:"Matcha White Chocolate Blondies", star:true, desc:"Earthy ceremonial-style matcha blondies studded with sweet white chocolate chips", price:85},
+ ]},
  {cat:"Cocktails", items:[
    {name:"Margarita", desc:"Tequila, triple sec, and lime juice", price:315},
    {name:"Mojito", desc:"White rum, mint, lime", price:315},
@@ -440,7 +448,32 @@ const FOOD_ICONS = {
           <ellipse cx="60" cy="64" rx="26" ry="8" fill="#f2b632"/>
           <path d="M46 52c-3-5 3-8 0-13M60 50c-3-5 3-8 0-13M74 52c-3-5 3-8 0-13" stroke="#9aa27e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
 };
+function dessertArt(name){
+  let body;
+  if (/crinkle/i.test(name)){
+    body = `<circle cx="48" cy="66" r="20" fill="#9e2a33" stroke="#323a1c" stroke-width="2.5"/>
+            <circle cx="74" cy="58" r="20" fill="#a8323b" stroke="#323a1c" stroke-width="2.5"/>
+            <path d="M36 60l8 4 6-6M50 74l6-4 4 6M64 52l7 4 5-6M72 66l6-3 6 5M80 48l2 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+  } else if (/blondie/i.test(name)){
+    const base = /matcha/i.test(name) ? "#a5b55e" : "#e6c27e";
+    const dot  = /matcha/i.test(name) ? "#fbf7ee" : "#b3283a";
+    body = `<rect x="30" y="58" width="44" height="30" rx="5" fill="${base}" stroke="#323a1c" stroke-width="2.5"/>
+            <rect x="48" y="40" width="44" height="30" rx="5" fill="${base}" stroke="#323a1c" stroke-width="2.5"/>
+            ${/dark core/i.test(name)?`<rect x="60" y="50" width="20" height="10" rx="3" fill="#4a2c1e"/>`:""}
+            <circle cx="56" cy="47" r="2.6" fill="${dot}"/><circle cx="84" cy="64" r="2.6" fill="${dot}"/>
+            <circle cx="40" cy="68" r="2.6" fill="${dot}"/><circle cx="62" cy="80" r="2.6" fill="${dot}"/><circle cx="38" cy="82" r="2.6" fill="${dot}"/>`;
+  } else {
+    const dough = /tablea|chocolate cookie/i.test(name) ? "#6b3f2a" : "#c98b4e";
+    const chip  = /tablea/i.test(name) ? "#e8c27a" : "#3a2418";
+    body = `<circle cx="60" cy="62" r="30" fill="${dough}" stroke="#323a1c" stroke-width="2.5"/>
+            <circle cx="48" cy="52" r="4" fill="${chip}"/><circle cx="68" cy="50" r="3.5" fill="${chip}"/>
+            <circle cx="58" cy="66" r="4" fill="${chip}"/><circle cx="74" cy="72" r="3.5" fill="${chip}"/><circle cx="46" cy="74" r="3.5" fill="${chip}"/>
+            ${/almond/i.test(name)?`<path d="M64 58l8-3M44 62l7 2M60 80l7-2" stroke="#f3e3c4" stroke-width="3.5" stroke-linecap="round"/>`:""}`;
+  }
+  return `<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f4e4e0"/>${body}</svg>`;
+}
 function foodArt(name, cat){
+  if (cat==="Desserts") return dessertArt(name);
   let k = "plate";
   if (/fries/i.test(name)) k="fries";
   else if (cat==="Rice Meals") k="rice";
@@ -473,7 +506,7 @@ function barArt(name, cat){
   }
   return `<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="${cat==="Beers"?BG.beer:BG.bar}"/>${body}</svg>`;
 }
-const FOOD_CATS = ["Appetizers","Rice Meals","Pasta & Sandwiches"];
+const FOOD_CATS = ["Appetizers","Rice Meals","Pasta & Sandwiches","Desserts"];
 const BAR_CATS = ["Cocktails","Pitcher Cocktails","Hard Drinks","Beers"];
 function art(item, cat){
   if (item.img) return `<img class="art" src="${item.img}" alt="" style="object-fit:cover;border-radius:50%">`;
@@ -514,7 +547,7 @@ function render(){
         <article class="item" data-search="${esc((it.name+" "+(it.desc||"")+" "+c.cat).toLowerCase())}">
           ${art(it, c.cat)}
           <div>
-            <h4>${esc(it.name)}</h4>
+            <h4>${it.star?`<span class="star" aria-label="Featured">★</span> `:""}${esc(it.name)}</h4>
             ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:""}
             <div class="bottom">${priceHTML(it)}${c.temp?`<span class="temps"><span>Hot</span><span>Iced</span></span>`:""}${c.signature?`<span class="tag">Signature</span>`:""}</div>
           </div>
