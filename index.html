@@ -61,6 +61,14 @@
     filter:invert(1);   /* black linework -> cream on the dark header */
   }
   header p{font-size:.78rem;letter-spacing:.08em;opacity:.8;margin-top:6px}
+  .viewmenu{
+    display:inline-block;margin-top:14px;
+    padding:8px 18px;border-radius:999px;
+    border:1.5px solid rgba(242,244,234,.55);
+    color:var(--cream);text-decoration:none;
+    font-size:.8rem;font-weight:700;letter-spacing:.04em;
+  }
+  .viewmenu:hover,.viewmenu:active{background:var(--cream);color:var(--brown)}
 
   /* ---------- CATEGORY NAV ---------- */
   nav{
@@ -398,6 +406,7 @@
   <img id="headerLogo" alt="Kaldi Coffee Taft logo">
   <h1>Kaldi Coffee Taft</h1>
   <p>2195 Taft Ave, Malate, Manila</p>
+  <a class="viewmenu" href="view.html">← View full menu</a>
 </header>
 
 <nav id="nav"></nav>
