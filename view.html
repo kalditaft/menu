@@ -216,6 +216,7 @@ footer p+p{margin-top:4px}
 <section id="menu">
   <div class="wrap sec-head" style="padding-bottom:20px">
     <h2 class="display">Full Menu</h2>
+    <p><span class="star">★</span> marks the items starred on our in-store menu</p>
   </div>
   <div class="pillbar">
     <div class="wrap">
@@ -261,28 +262,27 @@ footer p+p{margin-top:4px}
    sizes: [[label, price], ...]   single price: price
    temp:true on a category shows Hot/Iced badges. */
 const MENU = [
- {cat:"Coffee", note:"Kaldi Blend — Dark Roast · Chinko 16oz / Yabasha 22oz · 16oz available hot or iced", temp:true, items:[
+ {cat:"Coffee", note:"Kaldi Blend — Dark Roast · Chinko 16oz (hot or iced) / Yabasha 22oz (iced)", temp:true, items:[
    {name:"Americano", sizes:[["16oz",130],["22oz",150]]},
    {name:"Latte", sizes:[["16oz",150],["22oz",170]]},
-   {name:"Nutella Latte", sizes:[["16oz",190],["22oz",210]]},
-   {name:"Caramel Macchiato", sizes:[["16oz",190],["22oz",210]]},
-   {name:"Spanish Latte", sizes:[["16oz",195],["22oz",215]]},
-   {name:"Cookies & Cream", sizes:[["16oz",195],["22oz",215]]},
-   {name:"White Mocha", sizes:[["16oz",195],["22oz",215]]},
+   {name:"White Mocha", star:true, sizes:[["16oz",195],["22oz",215]]},
    {name:"Dark Mocha", sizes:[["16oz",205],["22oz",225]]},
-   {name:"Vanilla Oat Latte", sizes:[["16oz",205],["22oz",225]]},
+   {name:"Caramel Macchiato", sizes:[["16oz",190],["22oz",210]]},
+   {name:"Spanish Latte", star:true, sizes:[["16oz",195],["22oz",215]]},
+   {name:"Vanilla Oat Latte", star:true, sizes:[["16oz",185],["22oz",225]]},
+   {name:"Cookies & Cream", sizes:[["16oz",195],["22oz",215]]},
  ]},
- {cat:"Kaldi Premier", note:"Canvas Blend — Medium Roast · Brazil Santos & Brazil Cerrado beans · 16oz", signature:true, items:[
-   {name:"Tsoknut Latte", desc:"Espresso with milk and sweet, peanuty tsoknut", price:230},
+ {cat:"Kaldi Premier", note:"Canvas Blend — Medium Roast · Brazil Santos & Brazil Cerrado beans · Chinko 16oz", signature:true, items:[
+   {name:"Tsoknut Latte", star:true, desc:"Espresso with milk and sweet, peanuty tsoknut", price:230},
    {name:"Seasalt Latte", desc:"Creamy espresso topped with light sea salt foam", price:235},
-   {name:"Honey Oat Latte", desc:"Espresso with oat milk and a hint of honey", price:240},
+   {name:"Honey Oat Latte", star:true, desc:"Espresso with oat milk and a hint of honey", price:240},
    {name:"Kaldi's Kori Kohi", desc:"Coffee ice cubes served with milk and a hint of brown sugar", price:245},
-   {name:"Peanut Latte", desc:"Espresso with creamy peanut butter and milk", price:245},
+   {name:"Peanut Butter Latte", star:true, desc:"Espresso with creamy peanut butter and milk", price:245},
    {name:"Kape Float", desc:"Vietnamese-style iced coffee topped with vanilla ice cream", price:255},
    {name:"Biscoff Latte", price:260},
    {name:"Pastillas Latte", price:260},
  ]},
- {cat:"Matcha Series", items:[
+ {cat:"Matcha Series", note:"Iced · Chinko 16oz", items:[
    {name:"Matcha Cream", price:220},
    {name:"Matcha Pudding", price:290},
    {name:"Matcha Seasalt", price:270},
@@ -290,78 +290,108 @@ const MENU = [
    {name:"Matcha Cereal", price:270},
  ]},
  {cat:"Non-Coffee", note:"Iced · Chinko 16oz / Yabasha 22oz", items:[
-   {name:"Strawberry Milk", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Tsokolate de Batirol", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Dark Chocolate", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Artisinal Chocolate", sizes:[["16oz",190],["22oz",205]]},
    {name:"White Choco Oreo", sizes:[["16oz",190],["22oz",205]]},
-   {name:"Ube Cream", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Dark Chocolate", star:true, sizes:[["16oz",190],["22oz",205]]},
+   {name:"Strawberry Milk", star:true, sizes:[["16oz",190],["22oz",205]]},
+   {name:"Artisan Chocolate", star:true, sizes:[["16oz",190],["22oz",205]]},
+   {name:"Tsokolate de Batirol", sizes:[["16oz",190],["22oz",205]]},
+   {name:"Ube Cream", star:true, sizes:[["16oz",190],["22oz",205]]},
  ]},
- {cat:"Refreshers", items:[
+ {cat:"Refreshers", note:"Iced · Yabasha 22oz", items:[
    {name:"Pink Lemonade", price:185},
-   {name:"Lychee", price:185},
+   {name:"Lychee", star:true, price:185},
    {name:"Green Apple", price:185},
  ]},
- {cat:"Tea", note:"Available hot or iced", temp:true, items:[
-   {name:"Green Apple Black Tea", price:180},
+ {cat:"Tea", note:"Hot or iced · Yabasha 22oz", temp:true, items:[
    {name:"Strawberry Hibiscus", price:180},
+   {name:"Green Apple Black Tea", price:180},
+   {name:"Strawberry Black Tea", price:180},
+ ]},
+ {cat:"Customize your Coffee", items:[
+   {name:"Espresso Shot", price:50},
+   {name:"Syrup", price:50},
+   {name:"Sauce", price:50},
+   {name:"Topping", desc:"Nata or coffee jelly", price:40},
+   {name:"Milk", desc:"Breve or oat", price:50},
+ ]},
+ {cat:"Others", items:[
+   {name:"Ginger Ale", price:95},
+   {name:"Soda Water", price:95},
+   {name:"Tonic Water", price:95},
+   {name:"Sola Lemon", price:130},
+   {name:"Sola Apple", price:130},
+   {name:"Sola Peach", price:130},
+   {name:"Coke 1.5L", price:200},
+   {name:"Coke Zero 1.5L", price:200},
+   {name:"Sprite 1.5L", price:200},
  ]},
  {cat:"Appetizers", items:[
    {name:"Wedge Cut Fries", price:245},
    {name:"Cheesy Beef Nachos", price:275},
-   {name:"Cheesy Bacon Fries", price:275},
-   {name:"Truffle Fries", price:295},
+   {name:"Cheesy Bacon Fries", star:true, price:275},
    {name:"Spam Fries", price:275},
+   {name:"Truffle Fries", price:295},
    {name:"Chicken Poppers", desc:"Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:285},
-   {name:"Bagnet Sisig", price:345},
+   {name:"Chicharon Bulaklak", price:385},
    {name:"Lechon Kawali", price:340},
-   {name:"Sizzling Cheesecorn", price:285},
-   {name:"Chicharon Bulaklak", price:395},
+   {name:"Sizzling Cheese Corn", star:true, price:285},
+   {name:"Bagnet Sisig", price:345},
    {name:"Spicy Hungarian", price:295},
  ]},
- {cat:"Rice Meals", note:"Served with garlic fried rice, egg, tomato & malunggay", items:[
-   {name:"Breaded Liempo", price:245},
-   {name:"Corned Beef", desc:"With potato wedge", price:230},
-   {name:"Tocino", price:215},
-   {name:"Garlic Tapa", price:215},
-   {name:"Hungarian", price:215},
-   {name:"Pork Tonkatsu", price:215},
-   {name:"Honey Garlic Chicken", price:240},
-   {name:"Chicken Poppers Rice Meal", desc:"Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:230},
-   {name:"Lechon Kawali Rice Meal", price:260},
+ {cat:"Rice Meals", items:[
+   {name:"Breaded Liempo", star:true, desc:"Served with garlic fried rice, egg, tomato & malunggay", price:245},
+   {name:"Corned Beef", star:true, desc:"Served with garlic fried rice, egg, potato wedge, tomato & malunggay", price:230},
+   {name:"Lechon Kawali Rice Meal", desc:"Crispy pork belly deep fried to golden perfection with a savory dipping sauce, served with garlic fried rice", price:260},
+   {name:"Garlic Tapa", star:true, desc:"Served with garlic fried rice, egg, tomato & malunggay", price:215},
+   {name:"Hungarian", desc:"Served with garlic fried rice, egg, tomato & malunggay", price:215},
+   {name:"Pork Tonkatsu", star:true, desc:"Served with garlic fried rice, egg, tomato & malunggay", price:215},
+   {name:"Honey Garlic Chicken", star:true, desc:"Served with garlic fried rice, egg, tomato & malunggay", price:240},
+   {name:"Chicken Poppers Rice Meal", star:true, desc:"Honey Butter, Korean, Buffalo, Garlic Parmesan, or Salted Egg", price:230},
  ]},
- {cat:"Pasta & Sandwiches", items:[
+ {cat:"Pasta", items:[
    {name:"Bacon Carbonara", price:330},
    {name:"Chicken Pesto", price:345},
    {name:"Mac & Cheese", price:340},
-   {name:"Ham & Cheese Sandwich", price:265},
-   {name:"Tuna Melt", price:265},
-   {name:"Clubhouse", price:275},
  ]},
- {cat:"Desserts", note:"★ Featured on our in-store board", items:[
+ {cat:"Sandwiches", items:[
+   {name:"Ham and Cheese Sandwich", price:265},
+   {name:"Tuna Melt", price:265},
+   {name:"Clubhouse", star:true, price:255},
+ ]},
+ {cat:"Desserts", items:[
    {name:"Red Velvet Crinkles", price:225},
    {name:"Chocolate Almond Cookies", desc:"Thick, chewy chocolate chip cookies mixed with toasted sliced almonds", price:90},
    {name:"Tablea Peanut Butter Stuffed Cookies", star:true, desc:"Soft-baked chocolate cookies infused with local tablea and stuffed with a creamy tablea peanut butter core", price:110},
    {name:"Cranberry Dark Core Blondies", star:true, desc:"Chewy white chocolate blondies topped with tart dried cranberries and filled with a dark chocolate center", price:85},
    {name:"Matcha White Chocolate Blondies", star:true, desc:"Earthy ceremonial-style matcha blondies studded with sweet white chocolate chips", price:85},
  ]},
- {cat:"Cocktails", items:[
-   {name:"Margarita", desc:"Tequila, triple sec, and lime juice", price:315},
+ {cat:"Classic Cocktails", items:[
+   {name:"Margarita", star:true, desc:"Tequila, triple sec, and lime juice", price:315},
    {name:"Mojito", desc:"White rum, mint, lime", price:315},
    {name:"Amaretto Sour", desc:"Amaretto liquor, lemon", price:345},
-   {name:"Sangria", desc:"Red wine, lychee, dried fruits", price:345},
+   {name:"Sangria", star:true, desc:"Red wine, lychee, dried fruits", price:345},
    {name:"Cosmopolitan", desc:"Vodka, triple sec, lime", price:345},
    {name:"Negroni", desc:"Gin, Campari, and sweet vermouth", price:345},
-   {name:"Pink Lady", price:345},
-   {name:"Black Russian", price:345},
-   {name:"Paloma", price:345},
-   {name:"Tequila Sunrise", price:345},
-   {name:"Mexican Sunset", price:345},
+   {name:"Pink Lady", desc:"Gin, apricot brandy, lemon juice, simple syrup, egg white, and grenadine", price:345},
+   {name:"Black Russian", desc:"Vodka and Kahlúa coffee liqueur", price:345},
+   {name:"Paloma", desc:"Tequila, lemon juice, simple syrup, and grapefruit soda", price:345},
+   {name:"Tequila Sunrise", desc:"Tequila, orange juice, and grenadine", price:345},
+   {name:"Mexican Sunset", desc:"Tequila, pineapple juice, amaretto, peach syrup, simple syrup, and grenadine", price:345},
  ]},
  {cat:"Pitcher Cocktails", items:[
-   {name:"Kaldi Strawberry Sunset", price:499},
-   {name:"Kaldi Pineapple Fizz", price:499},
-   {name:"Kaldi Cranberry Punch", price:499},
+   {name:"Kaldi Strawberry Sunset", desc:"Sweet strawberry, citrus, and a smooth alcoholic kick in a vibrant sunset blend", price:499},
+   {name:"Kaldi Pineapple Fizz", desc:"A sweet-tangy pineapple cocktail with a smooth kick and a fizzy soda finish", price:499},
+   {name:"Kaldi Cranberry Punch", desc:"Smooth rum with sweet cranberry, citrus, and a refreshing fizz", price:499},
+ ]},
+ {cat:"Wines", items:[
+   {name:"Sauvignon Blanc", price:1200},
+   {name:"Cabernet Merlot", price:1200},
+   {name:"Rosé", price:1200},
+   {name:"Pink Moscato", price:1200},
+ ]},
+ {cat:"Add-ons", items:[
+   {name:"Lemon", price:50},
+   {name:"Orange", price:80},
  ]},
  {cat:"Hard Drinks", note:"By the glass or by the bottle", items:[
    {name:"Bacardi Gold (Rum)", sizes:[["Glass",275],["Bottle",2500]]},
@@ -383,6 +413,14 @@ const MENU = [
    No product photos yet, so every item gets a drawn cup/plate/glass
    tinted from its name. Swap in photos later by adding  img:"file.jpg"  to an item. */
 const TINTS = [
+  [/coke(?! zero)/i,     ["#2b1a12","#5a3a28"]],
+  [/coke zero/i,         ["#1d1d1d","#4a4a4a"]],
+  [/sprite|soda|tonic/i, ["#dfeee6","#f7fbf8"]],
+  [/ginger/i,            ["#d9a441","#f3dfa6"]],
+  [/peach/i,             ["#f2a65a","#fbe0c2"]],
+  [/cabernet|merlot/i,   ["#6e1f2f","#a8455a"]],
+  [/sauvignon/i,          ["#e8d98a","#f6efc6"]],
+  [/ros[eé]/i,           ["#f0a3a8","#f9d6d8"]],
   [/matcha/i,            ["#7e9a3e","#dfe8c4"]],
   [/strawberry|pink|hibiscus|cranberry|cosmo/i, ["#e07a8a","#f7d6db"]],
   [/ube/i,               ["#8a62a8","#e3d4ef"]],
@@ -493,6 +531,16 @@ function barArt(name, cat){
             <path d="M39 74h20v14a4 4 0 0 1-4 4H43a4 4 0 0 1-4-4z" fill="#c07a2c"/><rect x="42" y="66" width="9" height="9" rx="2" fill="#fff" opacity=".7"/>
             <path d="M74 20h10v16c6 4 8 8 8 14v42a4 4 0 0 1-4 4H70a4 4 0 0 1-4-4V50c0-6 2-10 8-14z" fill="#8a4f1f" stroke="#323a1c" stroke-width="2.5" stroke-linejoin="round"/>
             <rect x="68" y="58" width="22" height="16" fill="#f6f1df" stroke="#323a1c" stroke-width="2"/>`;
+  } else if (cat==="Wines"){
+    body = `<path d="M42 30h36c0 22-6 34-18 34S42 52 42 30z" fill="#fff" fill-opacity=".6" stroke="#323a1c" stroke-width="2.5"/>
+            <path d="M43.5 42h33c-1.5 12-7 20-16.5 20S45 54 43.5 42z" fill="${c1}"/>
+            <path d="M60 64v24M46 90h28" stroke="#323a1c" stroke-width="2.5" stroke-linecap="round"/>`;
+  } else if (cat==="Add-ons"){
+    const c = /orange/i.test(name) ? ["#f08a2c","#fbd29a"] : ["#e9d548","#f8f0a8"];
+    body = `<circle cx="60" cy="60" r="28" fill="${c[0]}" stroke="#323a1c" stroke-width="2.5"/>
+            <circle cx="60" cy="60" r="22" fill="${c[1]}"/>
+            <path d="M60 38v44M38 60h44M44.5 44.5l31 31M75.5 44.5l-31 31" stroke="${c[0]}" stroke-width="2.5"/>
+            <circle cx="60" cy="60" r="4" fill="${c[1]}"/>`;
   } else if (cat==="Pitcher Cocktails"){
     body = `<path d="M38 30h40l4 8-4 4v48a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6z" fill="${c1}" fill-opacity=".85" stroke="#323a1c" stroke-width="2.5" stroke-linejoin="round"/>
             <path d="M78 46h6a8 8 0 0 1 0 16h-6" fill="none" stroke="#323a1c" stroke-width="3"/>
@@ -506,8 +554,8 @@ function barArt(name, cat){
   }
   return `<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="${cat==="Beers"?BG.beer:BG.bar}"/>${body}</svg>`;
 }
-const FOOD_CATS = ["Appetizers","Rice Meals","Pasta & Sandwiches","Desserts"];
-const BAR_CATS = ["Cocktails","Pitcher Cocktails","Hard Drinks","Beers"];
+const FOOD_CATS = ["Appetizers","Rice Meals","Pasta","Sandwiches","Desserts"];
+const BAR_CATS = ["Classic Cocktails","Pitcher Cocktails","Wines","Add-ons","Hard Drinks","Beers"];
 function art(item, cat){
   if (item.img) return `<img class="art" src="${item.img}" alt="" style="object-fit:cover;border-radius:50%">`;
   if (FOOD_CATS.includes(cat)) return foodArt(item.name, cat);
@@ -522,7 +570,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'
 
 function priceHTML(it){
   if (it.sizes) return `<div class="sizes">${it.sizes.map(([l,p])=>`<span class="size"><small>${l}</small>${peso(p)}</span>`).join("")}</div>`;
-  return `<span class="price"><small>PHP</small>${it.price}</span>`;
+  return `<span class="price"><small>PHP</small>${it.price.toLocaleString("en-PH")}</span>`;
 }
 
 function render(){
@@ -532,7 +580,7 @@ function render(){
     <article class="sig">${cupArt(it.name)}
       <h3>${esc(it.name)}</h3>
       <p>${esc(it.desc||"")}</p>
-      <span class="price"><small>PHP</small>${it.price}</span>
+      <span class="price"><small>PHP</small>${it.price.toLocaleString("en-PH")}</span>
     </article>`).join("");
 
   // pills
